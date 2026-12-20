@@ -15,7 +15,9 @@ The earlier `worker/` implementation and historical test files are retained but 
 
 Firebase public app identifiers remain in `src/people/config.js`. No administrative credential belongs in the browser. Anonymous sign-in, Google, and Email/Password with Email link must remain enabled. The authorized production domain is `lucaessey.github.io`; email return URL is `https://lucaessey.github.io/DFP/`.
 
-Rules authorize Producer only when Firebase verifies `lucaessey@gmail.com` through Google or email-link/password. A typed address or local flag is insufficient. The client refreshes owner tokens and performs a protected read before showing the app. Google sign-in avoids email delivery delays; a real owner login still requires the account holder. Existing email send limits and error handling remain.
+Before publishing the updated rules, set the string `privateConfig/producerEmail` in this game's Realtime Database to the producer's verified Firebase email using the admin console. Keep this value out of source, browser configuration and build logs. No client can read or write the setting. A missing value disables producer access, including cash rewards. If the legacy Worker is used separately, it requires a private `PRODUCER_EMAIL` binding.
+
+The database checks the private setting against the verified Google or email-link account. A typed address or local flag is insufficient. The client refreshes owner tokens and performs a protected read before showing the app. Google sign-in avoids email delivery delays; a real owner login still requires the account holder. Existing email send limits and error handling remain.
 
 ## Storage and privacy
 
@@ -27,7 +29,7 @@ Anonymous clients may atomically create their own canonical record, matching pri
 
 Rules enforce a 30-second cooldown, six submissions/hour and 20/day per UID. These limits do not prevent someone creating many anonymous accounts. No IPs are collected. The Spark plan's own finite quotas remain in effect.
 
-Private feedback is held in memory and cleared on sign-out, offline/backgrounding or view closure. Firebase requests use no-store and are not cached by the PWA. Drafts stay locally with a shared-device warning; game saves and purchases are unaffected.
+Private feedback is held in memory and cleared on sign-out, offline/backgrounding or view closure. Firebase requests use no-store and are not cached by the PWA. Unsent drafts stay in memory while the form is open. Closing or reloading clears the draft. The updated client removes legacy draft and prefilled email entries on startup. Sign-in lasts for the current tab. Game saves and purchases are unaffected.
 
 ## Local verification
 

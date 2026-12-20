@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {bonusChanges} from '../shared/producer-bonus.js';
 const env=await initializeTestEnvironment({projectId:'demo-dfp-comments',database:{host:'127.0.0.1',port:9000,rules:readFileSync('firebase/database.rules.json','utf8')}});
-const claims={email:'lucaessey@gmail.com',email_verified:true,firebase:{sign_in_provider:'google.com'}};
+const claims={email:'producer@example.test',email_verified:true,firebase:{sign_in_provider:'google.com'}};
 const owner=env.authenticatedContext('owner',claims).database();
 const second=env.authenticatedContext('owner-another-device',claims).database();
 const forbidden=[env.unauthenticatedContext(),env.authenticatedContext('anon'),env.authenticatedContext('other',{...claims,email:'other@example.com'}),env.authenticatedContext('unverified',{...claims,email_verified:false}),env.authenticatedContext('custom',{...claims,firebase:{sign_in_provider:'custom'}})].map(c=>c.database());
@@ -12,6 +12,9 @@ const write=(db,id)=>update(ref(db,'producerRewards'),bonusChanges(id));
 const id=()=>crypto.randomUUID();let n=0;const pass=s=>console.log('PASS',++n,s);
 try{
  await env.clearDatabase();
+  await env.withSecurityRulesDisabled(ctx=>set(ref(ctx.database(),'privateConfig/producerEmail'),claims.email));
+  await assertFails(get(ref(owner,'privateConfig/producerEmail')));
+  await assertFails(set(ref(owner,'privateConfig/producerEmail'),'other@example.test'));
  for(const db of forbidden){await assertFails(write(db,id()));await assertFails(get(ref(db,'producerRewards/limit')));}
  pass('Public, ordinary, different, unverified and custom-provider accounts cannot read or claim');
  const first=id();await assertSucceeds(write(owner,first));

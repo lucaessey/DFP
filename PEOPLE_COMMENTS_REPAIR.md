@@ -8,7 +8,7 @@ The new client sends Producer feedback privately and queues every Everyone comme
 
 # Producer sign-in and comment submission repair
 
-September 29, 2026. Project: **DFP game / dfp-game-e2926**. Database: `https://dfp-game-e2926-default-rtdb.firebaseio.com/`. Producer: `lucaessey@gmail.com`.
+September 29, 2026. Project: **DFP game / dfp-game-e2926**. Database: `https://dfp-game-e2926-default-rtdb.firebaseio.com/`. Producer: `[private producer address]`.
 
 ## Approved comments activation (September 29)
 

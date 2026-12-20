@@ -32,9 +32,9 @@ try{
   assert.ok(await fresh.locator('[data-people="send-link"]').isDisabled());assert.equal(await fresh.getByText(/Firebase accepted the email request/).count(),0);
   release();await fresh.getByText(/Firebase accepted the email request/).waitFor();assert.equal(sends,1);
   pass('Unconfigured frontend requests Firebase email once and reports success only after confirmation');
-  const mail=(await (await fetch(auth+'/emulator/v1/projects/demo-dfp-comments/oobCodes')).json()).oobCodes.filter(x=>x.email==='lucaessey@gmail.com').at(-1);
+  const mail=(await (await fetch(auth+'/emulator/v1/projects/demo-dfp-comments/oobCodes')).json()).oobCodes.filter(x=>x.email==='producer@example.test').at(-1);
   const link=new URL(noAPI);link.search=new URL(mail.oobLink).search;
-  const owner=await page();await owner.goto(link.href);await owner.locator('#producer-email').fill('lucaessey@gmail.com');await tap(owner,'complete-link');await owner.getByText(/Producer verified/).waitFor();await owner.locator('#producer-link-close').tap();
+  const owner=await page();await owner.goto(link.href);await owner.locator('#producer-email').fill('producer@example.test');await tap(owner,'complete-link');await owner.getByText(/Producer verified/).waitFor();await owner.locator('#producer-link-close').tap();
   await computer(owner);await owner.locator('[data-computer="producer"]').tap();await owner.locator('.people-status').filter({hasNotText:'Loading comments…'}).waitFor();
   assert.match(await owner.locator('.people-service-notice').textContent(),/read your inbox/);assert.equal(await owner.locator('.people-results [data-people]:enabled').count(),0);
   await owner.screenshot({path:out+'/owner-without-backend-phone.png'});
@@ -42,7 +42,7 @@ try{
   pass('Email-link completion and owner inbox reads work without the API; a reload restores the verified session');
   await tap(owner,'signout');await owner.getByText(/Signed out/).waitFor();await owner.reload();await computer(owner);assert.equal(await owner.locator('[data-computer="producer"]').count(),0);
   pass('Explicit sign-out persists across reload and removes private access');
-  const ordinary=await page();await ordinary.evaluate(()=>{localStorage.setItem('dfp.producer.email','lucaessey@gmail.com');localStorage.setItem('producer','true');localStorage.setItem('owner','true');});await form(ordinary);
+  const ordinary=await page();await ordinary.evaluate(()=>{localStorage.setItem('dfp.producer.email','producer@example.test');localStorage.setItem('producer','true');localStorage.setItem('owner','true');});await form(ordinary);
   await fill(ordinary,'Please add more tables.','producer');assert.ok(await ordinary.locator('#people-form [type="submit"]').isDisabled());assert.match(await ordinary.locator('.people-status').textContent(),/moderation service is not connected/);assert.equal(await ordinary.locator('.people-receipt').count(),0);
   const beforeDraft=await draft(ordinary);await ordinary.evaluate(()=>navigator.serviceWorker.ready);await ordinary.context().setOffline(true);await ordinary.reload();await form(ordinary);assert.equal((await draft(ordinary)).requestId,beforeDraft.requestId);assert.equal(await ordinary.locator('#comment-text').inputValue(),'Please add more tables.');assert.equal((await saved(ordinary)).money,seed.money);assert.equal(await ordinary.locator('[data-computer="producer"]').count(),0);
   pass('Missing moderation cannot publish; offline reload preserves draft, request ID, purchases and balance; local owner flags grant no access');

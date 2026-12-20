@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {submissionIdentity,submissionChanges,commentChanges,moderationChanges} from '../shared/manual-comments.js';
 const env=await initializeTestEnvironment({projectId:'demo-dfp-comments',database:{host:'127.0.0.1',port:9000,rules:readFileSync('firebase/database.rules.json','utf8')}});
-const claims={email:'lucaessey@gmail.com',email_verified:true,firebase:{sign_in_provider:'google.com'}};
+const claims={email:'producer@example.test',email_verified:true,firebase:{sign_in_provider:'google.com'}};
 const owner=env.authenticatedContext('owner',claims).database(),anon=env.authenticatedContext('author',{firebase:{sign_in_provider:'anonymous'}}).database();
 const no=env.unauthenticatedContext().database(),other=env.authenticatedContext('other',{email:'other@example.com',email_verified:true,firebase:{sign_in_provider:'google.com'}}).database();
 const unverified=env.authenticatedContext('unverified',{...claims,email_verified:false}).database(),wrongProvider=env.authenticatedContext('wrong-provider',{...claims,firebase:{sign_in_provider:'custom'}}).database();
@@ -14,6 +14,9 @@ let checks=0;const pass=name=>{checks++;console.log('PASS',name);};
 const make=async(uid,audience='everyone',extra={})=>{const input={text:'The game needs more tables.',rating:1,audience,acknowledged:audience==='producer',requestId:crypto.randomUUID(),...extra},identity=await submissionIdentity(input,uid);return {input,identity,patch:submissionChanges(identity,uid,null)};};
 try{
   await env.clearDatabase();
+  await env.withSecurityRulesDisabled(ctx=>set(ref(ctx.database(),'privateConfig/producerEmail'),claims.email));
+  await assertFails(get(ref(owner,'privateConfig/producerEmail')));
+  await assertFails(set(ref(owner,'privateConfig/producerEmail'),'other@example.test'));
   const sample=await make('author');await assertSucceeds(write(anon,sample.patch));
   const record=(await read(owner,'internal/records/'+sample.identity.id)).val();
   assert.equal(record.status,'pending');assert.equal((await feed(no,'public/all')).val(),null);

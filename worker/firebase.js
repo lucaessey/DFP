@@ -1,5 +1,5 @@
 import {createRemoteJWKSet,jwtVerify,importPKCS8,SignJWT} from 'jose';
-import {CommentError,OWNER_EMAIL,ownerClaims} from '../shared/comments.js';
+import {CommentError,verifiedProvider} from '../shared/comments.js';
 export const PROJECT_ID='dfp-game-e2926';
 export const DATABASE_URL='https://dfp-game-e2926-default-rtdb.firebaseio.com';
 export const WORKER_AUTH={uid:'dfp-comments-worker',token:{comments_worker:true}};
@@ -14,10 +14,10 @@ export async function verifyFirebaseToken(token,{keySet=keys,project=PROJECT_ID}
   }catch{throw new CommentError('unauthorized','Your session could not be verified. Please sign in again.',401);}
 }
 export async function requireOwner(identity,token,env,{fetcher=fetch}={}){
-  if(!ownerClaims(identity))throw new CommentError('forbidden','Only the verified producer can open this app.',403);
+  if(!verifiedProvider(identity)||!env.PRODUCER_EMAIL||identity.email!==env.PRODUCER_EMAIL)throw new CommentError('forbidden','Only the verified producer can open this app.',403);
   const response=await fetcher(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(env.FIREBASE_WEB_API_KEY)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({idToken:token}),signal:AbortSignal.timeout(8000)});
   const data=await response.json(),user=data.users?.[0];
-  if(!response.ok||!user||user.localId!==identity.uid||user.email!==OWNER_EMAIL||!user.emailVerified||user.disabled||Number(user.validSince||0)>identity.auth_time)throw new CommentError('forbidden','Producer authorization expired. Sign in again.',403);
+  if(!response.ok||!user||user.localId!==identity.uid||user.email!==env.PRODUCER_EMAIL||!user.emailVerified||user.disabled||Number(user.validSince||0)>identity.auth_time)throw new CommentError('forbidden','Producer authorization expired. Sign in again.',403);
   return {...identity,owner:true};
 }
 async function accessToken(env){

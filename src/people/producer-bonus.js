@@ -1,4 +1,4 @@
-import {ownerClaims,CommentError} from '../../shared/comments.js';
+import {verifiedProvider,CommentError} from '../../shared/comments.js';
 import {beginBonus,payBonus,confirmBonus,bonusWait} from '../../shared/producer-bonus.js';
 import {databaseURL,useEmulators} from './config.js';
 import {bounded,readJSON} from './network.js';
@@ -14,7 +14,7 @@ export class ProducerBonus {
     const auth=await c.init(),identity=await auth.user?.getIdTokenResult(true);
     signal.throwIfAborted();
     const current=()=>c.owner&&!c.signedOut&&c.generation===epoch&&navigator.onLine&&auth.user?.uid===identity?.claims.sub;
-    if(!identity||!ownerClaims(identity.claims)||!current())throw Error('Producer access changed. Sign in again before claiming.');
+    if(!identity||!verifiedProvider(identity.claims)||!current())throw Error('Producer access changed. Sign in again before claiming.');
     const request=async(path,patch)=>{
       if(!current())throw Error('Producer access changed. Sign in again before claiming.');
       const url=new URL(`${databaseURL}/producerRewards${path?'/'+path:''}.json`);

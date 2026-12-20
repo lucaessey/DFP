@@ -1,3 +1,4 @@
+import './seed-producer.mjs';
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -19,10 +20,10 @@ async function computer(p){await p.locator('[data-tab="elevator"]').tap();await 
 async function producer(p){await p.locator('[data-computer="producer"]').waitFor();await p.locator('[data-computer="producer"]').tap();await p.locator('[data-people="claim-bonus"]').filter({hasText:/Claim|Recover|Retry/}).waitFor();}
 async function refresh(p){await p.locator('[data-computer="desktop"]').tap();await producer(p);}
 async function ownerSession(){
- const p=await open();await computer(p);await p.locator('[data-computer="producer-signin"]').tap();await p.locator('[data-people="send-link"]').tap();await p.getByText(/Firebase accepted the email request/).waitFor();
+ const p=await open();await computer(p);await p.locator('[data-computer="producer-signin"]').tap();await p.locator('#producer-email').fill('producer@example.test');await p.locator('[data-people="send-link"]').tap();await p.getByText(/Firebase accepted the email request/).waitFor();
  const data=await (await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-dfp-comments/oobCodes')).json();
- const mail=data.oobCodes.filter(x=>x.email==='lucaessey@gmail.com').at(-1),link=new URL(url);link.search=new URL(mail.oobLink).search;
- await p.goto(link.href);await p.locator('#producer-email').fill('lucaessey@gmail.com');await p.locator('[data-people="complete-link"]').tap();await p.getByText(/Producer verified/).waitFor();
+ const mail=data.oobCodes.filter(x=>x.email==='producer@example.test').at(-1),link=new URL(url);link.search=new URL(mail.oobLink).search;
+ await p.goto(link.href);await p.locator('#producer-email').fill('producer@example.test');await p.locator('[data-people="complete-link"]').tap();await p.getByText(/Producer verified/).waitFor();
  await p.locator('#producer-link-close').tap();await computer(p);await producer(p);return p;
 }
 try{

@@ -31,7 +31,7 @@ Browser tests use isolated Microsoft Edge profiles and emulated touch, never the
 
 1. Sign in to Firebase Console with an account authorized to manage **DFP game**, project **dfp-game-e2926**, and verify the project opens.
 2. In **Build → Realtime Database → Rules**, retain a copy of the current published rules. Compare them with `firebase/database.rules.json` before replacing anything. This change adds only the `producerRewards` sibling; all existing comment rules remain unchanged. If production has unrelated newer rules, merge that sibling instead of overwriting them.
-3. Publish the matching rules from `firebase/database.rules.json`. The new rules use the existing verified `lucaessey@gmail.com` owner predicate, an exact $1,000 receipt, and Firebase server time. Keep root read/write denied.
+3. Publish the matching rules from `firebase/database.rules.json`. The new rules use the existing verified `[private producer address]` owner predicate, an exact $1,000 receipt, and Firebase server time. Keep root read/write denied.
 4. Alternatively, after an authorized `npx firebase login`, run `npx firebase deploy --only database --project dfp-game-e2926` from the repository, after the same production-rule comparison.
 5. Publish the frontend through the normal GitHub Pages workflow when requested. Sign in to Producer, claim once, verify exactly +$1,000, then reload and check the remaining countdown. Verify another account cannot access the claim. Record these as live checks only after actually performed.
 

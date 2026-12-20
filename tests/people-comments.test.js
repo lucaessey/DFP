@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateComment,ownerClaims,parseFilter,OWNER_EMAIL} from '../shared/comments.js';
+import {validateComment,parseFilter} from '../shared/comments.js';
 import {moderate} from '../worker/moderation.js';
 import {CommentService,SpamLimits} from '../worker/core.js';
 import {createHandler} from '../worker/api.js';
@@ -99,14 +99,14 @@ test('Firebase tokens require signed RS256, correct project, expiry and valid su
   await assert.rejects(verifyFirebaseToken('eyJhbGciOiJub25lIn0.eyJzdWIiOiJvd25lciJ9.',{keySet:publicKey}),e=>e.status===401);
 });
 test('owner authorization verifies current email, email verification, provider, disabled and revoked sessions',async()=>{
-  const claims={uid:'owner',email:OWNER_EMAIL,email_verified:true,auth_time:200,firebase:{sign_in_provider:'password'}};
-  const account={localId:'owner',email:OWNER_EMAIL,emailVerified:true,validSince:'100'};
-  const check=(identity=claims,patch={})=>requireOwner(identity,'token',{FIREBASE_WEB_API_KEY:'public-key'},{fetcher:async()=>Response.json({users:[{...account,...patch}]})});
+  const claims={uid:'owner',email:'producer@example.test',email_verified:true,auth_time:200,firebase:{sign_in_provider:'password'}};
+  const account={localId:'owner',email:'producer@example.test',emailVerified:true,validSince:'100'};
+  const check=(identity=claims,patch={})=>requireOwner(identity,'token',{FIREBASE_WEB_API_KEY:'public-key',PRODUCER_EMAIL:claims.email},{fetcher:async()=>Response.json({users:[{...account,...patch}]})});
   assert.equal((await check()).owner,true);
   for(const provider of ['password','google.com']){
     const identity={...claims,firebase:{sign_in_provider:provider}};
     assert.equal((await check(identity)).owner,true);
-    for(const patch of [{email:'someone@example.com'},{email_verified:false},{firebase:{sign_in_provider:'anonymous'}},{firebase:{sign_in_provider:'custom'}},{firebase:{sign_in_provider:'facebook.com'}}]){assert.equal(ownerClaims({...identity,...patch}),false);await assert.rejects(check({...identity,...patch}),e=>e.status===403);}
+    for(const patch of [{email:'someone@example.com'},{email_verified:false},{firebase:{sign_in_provider:'anonymous'}},{firebase:{sign_in_provider:'custom'}},{firebase:{sign_in_provider:'facebook.com'}}]){await assert.rejects(check({...identity,...patch}),e=>e.status===403);}
     for(const patch of [{disabled:true},{emailVerified:false},{validSince:'201'},{localId:'other'},{email:'other@example.com'}])await assert.rejects(check(identity,patch),e=>e.status===403);
   }
 });

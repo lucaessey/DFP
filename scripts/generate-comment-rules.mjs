@@ -1,6 +1,6 @@
 // Generate the repeated projection checks from one policy; commit the resulting rules too.
 import {writeFileSync} from 'node:fs';
-const owner="(auth != null && auth.token.email == 'lucaessey@gmail.com' && auth.token.email_verified == true && (auth.token.firebase.sign_in_provider == 'password' || auth.token.firebase.sign_in_provider == 'google.com'))";
+const owner="(auth != null && root.child('privateConfig/producerEmail').isString() && auth.token.email == root.child('privateConfig/producerEmail').val() && auth.token.email_verified == true && (auth.token.firebase.sign_in_provider == 'password' || auth.token.firebase.sign_in_provider == 'google.com'))";
 const indexed="($stars == 'all' || $stars.matches(/^[1-5]$/)) && query.orderByKey && query.limitToLast != null && query.limitToLast <= 21";
 const parent="newData.parent().parent().parent()";
 const canonical=`${parent}.child('internal/records').child(newData.child('id').val())`;

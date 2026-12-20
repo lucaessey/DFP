@@ -24,7 +24,7 @@ try{
  await p.route('**/identitytoolkit.googleapis.com/**',async route=>{
    if(!route.request().url().includes('/accounts:sendOobCode'))return route.abort();
    requests.push(route.request().postDataJSON());await gate;
-   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({email:'lucaessey@gmail.com'})});
+   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({email:'producer@example.test'})});
  });
  await signin(p);await Promise.all([p.waitForRequest('**/accounts:sendOobCode*'),p.locator('[data-people="send-link"]').evaluate(b=>{b.click();b.click();})]);
  assert.equal(await p.getByText(/Firebase accepted the email request/).count(),0);release();
@@ -39,11 +39,11 @@ try{
  await denied.screenshot({path:`${out}/domain-setup.png`});pass('Missing domain authorization explains exact setup without granting access or changing progress');
  const sender=await open(emulator);await signin(sender);await tap(sender,'send-link');await sender.getByText(/Firebase accepted the email request/).waitFor();
  const data=await (await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-dfp-comments/oobCodes')).json();
- const mail=data.oobCodes.filter(m=>m.email==='lucaessey@gmail.com').at(-1),link=new URL(emulator);link.search=new URL(mail.oobLink).search;
+ const mail=data.oobCodes.filter(m=>m.email==='producer@example.test').at(-1),link=new URL(emulator);link.search=new URL(mail.oobLink).search;
  const receiver=await open(emulator);await receiver.goto(link.href);await receiver.locator('#producer-email').waitFor();
  assert.equal(await receiver.locator('#producer-email').inputValue(),'');assert.equal(new URL(receiver.url()).search,'');
  await receiver.locator('#producer-email').fill('other@example.com');await tap(receiver,'complete-link');await receiver.getByText(/Enter the producer email/).waitFor();assert.equal(await receiver.locator('[data-people="open-producer"]').count(),0);
- await receiver.locator('#producer-email').fill('lucaessey@gmail.com');await tap(receiver,'complete-link');await receiver.getByText(/Producer verified/).waitFor();
+ await receiver.locator('#producer-email').fill('producer@example.test');await tap(receiver,'complete-link');await receiver.getByText(/Producer verified/).waitFor();
  assert.equal(await balance(receiver),seed.money);await receiver.locator('#producer-link-close').tap();await computer(receiver);await receiver.locator('[data-computer="producer"]').waitFor();
  await receiver.reload();await computer(receiver);await receiver.locator('[data-computer="producer"]').waitFor();assert.equal(await balance(receiver),seed.money);
  pass('Auth emulator: another browser confirms the owner email, rejects a wrong email, restores Producer after reload and preserves progress');

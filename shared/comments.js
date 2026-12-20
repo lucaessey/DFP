@@ -1,4 +1,3 @@
-export const OWNER_EMAIL = 'lucaessey@gmail.com';
 export const COMMENT_LIMIT = 500;
 export const PAGE_SIZE = 20;
 export const PRIVATE_WARNING = 'Only the game’s producer will see this comment. Choose Everyone to share it with all players.';
@@ -27,8 +26,8 @@ export function parseFilter(search){
   if(cursor&&!/^\d{13}_[a-f0-9]{48}$/.test(cursor))throw new CommentError('cursor','This page marker is invalid. Refresh the comments.');
   return {stars,cursor};
 }
-export function ownerClaims(claims){
-  return claims?.email===OWNER_EMAIL&&claims.email_verified===true&&['password','google.com'].includes(claims.firebase?.sign_in_provider);
+export function verifiedProvider(claims){
+  return !!claims?.email&&claims.email_verified===true&&['password','google.com'].includes(claims.firebase?.sign_in_provider);
 }
 export function commentPage(data,cursor){
   const entries=Object.entries(data||{}),rows=entries.filter(([key])=>!cursor||key<cursor).sort(([a],[b])=>b.localeCompare(a));
